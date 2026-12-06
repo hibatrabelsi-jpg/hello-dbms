@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="660" viewBox="0 0 900 660" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <clipPath id="clipRight"><circle cx="255" cy="150" r="85"/></clipPath>
+  </defs>
+  <rect width="900" height="660" rx="18" fill="#F7F1E8"/>
+
+  <!-- ========== INNER ========== -->
+  <g transform="translate(20,20)">
+    <rect width="420" height="300" rx="14" fill="#FFFFFF" stroke="#E3D6C5"/>
+    <text x="210" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#3B2A20">INNER JOIN</text>
+    <text x="210" y="56" text-anchor="middle" font-size="13" fill="#7A6656">only the matches</text>
+    <circle cx="165" cy="150" r="85" fill="#F4EDE4"/>
+    <circle cx="255" cy="150" r="85" fill="#F4EDE4"/>
+    <circle cx="165" cy="150" r="85" fill="#C8643F" clip-path="url(#clipRight)"/>
+    <circle cx="165" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <circle cx="255" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <text x="122" y="155" text-anchor="middle" font-size="13" fill="#B5A89A">Chloé</text>
+    <text x="210" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Alice–IT</text>
+    <text x="210" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Bob–HR</text>
+    <text x="300" y="155" text-anchor="middle" font-size="13" fill="#B5A89A">Marketing</text>
+    <text x="130" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">employee (left)</text>
+    <text x="290" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">department (right)</text>
+    <text x="210" y="284" text-anchor="middle" font-size="13" fill="#3B2A20">→ Alice–IT · Bob–HR <tspan fill="#7A6656">(2 rows)</tspan></text>
+  </g>
+
+  <!-- ========== LEFT ========== -->
+  <g transform="translate(460,20)">
+    <rect width="420" height="300" rx="14" fill="#FFFFFF" stroke="#E3D6C5"/>
+    <text x="210" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#3B2A20">LEFT JOIN</text>
+    <text x="210" y="56" text-anchor="middle" font-size="13" fill="#7A6656">all of the left table + its matches</text>
+    <circle cx="255" cy="150" r="85" fill="#F4EDE4"/>
+    <circle cx="165" cy="150" r="85" fill="#C8643F"/>
+    <circle cx="165" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <circle cx="255" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <text x="122" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Chloé</text>
+    <text x="210" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Alice–IT</text>
+    <text x="210" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Bob–HR</text>
+    <text x="300" y="155" text-anchor="middle" font-size="13" fill="#B5A89A">Marketing</text>
+    <text x="130" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">employee (left)</text>
+    <text x="290" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">department (right)</text>
+    <text x="210" y="284" text-anchor="middle" font-size="13" fill="#3B2A20">→ Alice–IT · Bob–HR · Chloé–NULL <tspan fill="#7A6656">(3 rows)</tspan></text>
+  </g>
+
+  <!-- ========== RIGHT ========== -->
+  <g transform="translate(20,340)">
+    <rect width="420" height="300" rx="14" fill="#FFFFFF" stroke="#E3D6C5"/>
+    <text x="210" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#3B2A20">RIGHT JOIN</text>
+    <text x="210" y="56" text-anchor="middle" font-size="13" fill="#7A6656">all of the right table + its matches</text>
+    <circle cx="165" cy="150" r="85" fill="#F4EDE4"/>
+    <circle cx="255" cy="150" r="85" fill="#C8643F"/>
+    <circle cx="165" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <circle cx="255" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <text x="122" y="155" text-anchor="middle" font-size="13" fill="#B5A89A">Chloé</text>
+    <text x="210" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Alice–IT</text>
+    <text x="210" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Bob–HR</text>
+    <text x="300" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Marketing</text>
+    <text x="130" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">employee (left)</text>
+    <text x="290" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">department (right)</text>
+    <text x="210" y="284" text-anchor="middle" font-size="13" fill="#3B2A20">→ Alice–IT · Bob–HR · NULL–Marketing <tspan fill="#7A6656">(3 rows)</tspan></text>
+  </g>
+
+  <!-- ========== FULL ========== -->
+  <g transform="translate(460,340)">
+    <rect width="420" height="300" rx="14" fill="#FFFFFF" stroke="#E3D6C5"/>
+    <text x="210" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#3B2A20">FULL OUTER JOIN</text>
+    <text x="210" y="56" text-anchor="middle" font-size="13" fill="#7A6656">everything from both tables</text>
+    <circle cx="165" cy="150" r="85" fill="#C8643F"/>
+    <circle cx="255" cy="150" r="85" fill="#C8643F"/>
+    <circle cx="165" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <circle cx="255" cy="150" r="85" fill="none" stroke="#5B4636" stroke-width="2"/>
+    <text x="122" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Chloé</text>
+    <text x="210" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Alice–IT</text>
+    <text x="210" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Bob–HR</text>
+    <text x="300" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Marketing</text>
+    <text x="130" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">employee (left)</text>
+    <text x="290" y="256" text-anchor="middle" font-size="12" font-style="italic" fill="#7A6656">department (right)</text>
+    <text x="210" y="284" text-anchor="middle" font-size="13" fill="#3B2A20">→ Alice–IT · Bob–HR · Chloé–NULL · NULL–Marketing</text>
+  </g>
+</svg>
