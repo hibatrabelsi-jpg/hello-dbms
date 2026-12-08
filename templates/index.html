@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Analyse Empreinte Carbone — Big Job</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f4f6f9; color: #222; }
+        h1, h2 { color: #1b4332; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
+        th { background: #2d6a4f; color: white; }
+        td:first-child, th:first-child { text-align: left; }
+        .result { background: #d8f3dc; padding: 15px; border-radius: 6px; margin-top: 15px; font-weight: bold; }
+        .sub { display: block; font-size: 0.82em; color: #555; }
+        select, input, button { padding: 8px 12px; margin-right: 10px; border-radius: 4px; border: 1px solid #ccc; }
+        button { background: #2d6a4f; color: white; border: none; cursor: pointer; }
+        button:hover { background: #1b4332; }
+    </style>
+</head>
+<body>
+
+    <h1>🌍 Analyse de l'Empreinte Carbone de l'Électricité</h1>
+
+    <!-- 1. Calculateur interactif -->
+    <div class="card">
+        <h2>⚡ Calculateur d'émissions et de contribution par source</h2>
+        <form method="POST">
+            <label for="country">Pays :</label>
+            <select name="country" id="country" required>
+                {% for c in country_rows %}
+                    <option value="{{ c.Country }}" {% if selected_country and selected_country.Country == c.Country %}selected{% endif %}>
+                        {{ c.Country }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="kwh">Consommation (kWh) :</label>
+            <input type="number" name="kwh" id="kwh" value="{{ kwh }}" min="1" step="any" required>
+
+            <button type="submit">Calculer</button>
+        </form>
+
+        {% if selected_country %}
+        <div class="result">
+            Pour <strong>{{ selected_country.Country }}</strong> :
+            intensité carbone = <strong>{{ selected_country.emission }} gCO₂/kWh</strong>.<br>
+            Pour une consommation de <strong>{{ kwh }} kWh</strong>, cela génère <strong>{{ total_kg_co2 }} kg de CO₂</strong>.
+
+            <table style="margin-top: 15px; background: white; font-weight: normal;">
+                <thead>
+                    <tr>
+                        <th>Source d'énergie</th>
+                        <th>Part dans le mix électrique (%)</th>
+                        <th>Contribution aux émissions de CO₂ (%)</th>
+                        <th>Émissions générées (kg CO₂)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for src, label in [('Coal', 'Charbon'), ('Gas', 'Gaz'), ('Oil', 'Pétrole'), ('Hydro', 'Hydraulique'), ('Renewable', 'Renouvelable'), ('Nuclear', 'Nucléaire')] %}
+                    <tr>
+                        <td><strong>{{ label }}</strong></td>
+                        <td>{{ selected_country[src] }} %</td>
+                        <td><strong>{{ selected_country.contrib[src] }} %</strong></td>
+                        <td>{{ ((selected_country.contrib[src] / 100) * total_kg_co2) | round(2) }} kg</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 2. Constats clés -->
+    <div class="card">
+        <h2>📊 Principales observations</h2>
+        <ul>
+            <li><strong>Mix mondial :</strong> 66,4 % de l'électricité mondiale provient encore des énergies fossiles (dont 40,7 % de charbon), ce qui génère la quasi-totalité des émissions mondiales du secteur électrique (~477 gCO₂/kWh).</li>
+            <li><strong>Disparités régionales :</strong> L'Asie du Sud (80 % fossile) et l'Asie de l'Est &amp; Pacifique (76,3 %) ont l'électricité la plus carbonée.</li>
+            <li><strong>Effet multiplicateur des fossiles :</strong> Même dans un pays très décarboné comme la France (~70 % nucléaire), la faible part de gaz et de charbon représente la majorité des émissions de CO₂ du mix.</li>
+        </ul>
+    </div>
+
+    <!-- 3. Tableau World -->
+    <div class="card">
+        <h2>🌎 Comparaison par régions du monde (Mix électrique &amp; Contribution CO₂)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Région</th>
+                    <th>Charbon</th>
+                    <th>Gaz</th>
+                    <th>Pétrole</th>
+                    <th>Hydro</th>
+                    <th>Renouvelable</th>
+                    <th>Nucléaire</th>
+                    <th>Total (gCO₂/kWh)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in world_rows %}
+                <tr>
+                    <td><strong>{{ w.Country }}</strong></td>
+                    <td>{{ w.Coal }}% <span class="sub">({{ w.contrib.Coal }}% CO₂)</span></td>
+                    <td>{{ w.Gas }}% <span class="sub">({{ w.contrib.Gas }}% CO₂)</span></td>
+                    <td>{{ w.Oil }}% <span class="sub">({{ w.contrib.Oil }}% CO₂)</span></td>
+                    <td>{{ w.Hydro }}% <span class="sub">({{ w.contrib.Hydro }}% CO₂)</span></td>
+                    <td>{{ w.Renewable }}% <span class="sub">({{ w.contrib.Renewable }}% CO₂)</span></td>
+                    <td>{{ w.Nuclear }}% <span class="sub">({{ w.contrib.Nuclear }}% CO₂)</span></td>
+                    <td><strong>{{ w.emission }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 4. Tableau Country -->
+    <div class="card">
+        <h2>🏳️ Détail par pays (Mix électrique &amp; Contribution CO₂)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Pays</th>
+                    <th>Charbon</th>
+                    <th>Gaz</th>
+                    <th>Pétrole</th>
+                    <th>Hydro</th>
+                    <th>Renouvelable</th>
+                    <th>Nucléaire</th>
+                    <th>Total (gCO₂/kWh)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in country_rows %}
+                <tr>
+                    <td>{{ c.Country }}</td>
+                    <td>{{ c.Coal }}% <span class="sub">({{ c.contrib.Coal }}% CO₂)</span></td>
+                    <td>{{ c.Gas }}% <span class="sub">({{ c.contrib.Gas }}% CO₂)</span></td>
+                    <td>{{ c.Oil }}% <span class="sub">({{ c.contrib.Oil }}% CO₂)</span></td>
+                    <td>{{ c.Hydro }}% <span class="sub">({{ c.contrib.Hydro }}% CO₂)</span></td>
+                    <td>{{ c.Renewable }}% <span class="sub">({{ c.contrib.Renewable }}% CO₂)</span></td>
+                    <td>{{ c.Nuclear }}% <span class="sub">({{ c.contrib.Nuclear }}% CO₂)</span></td>
+                    <td><strong>{{ c.emission }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
