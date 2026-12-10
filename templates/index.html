@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Footprint Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>🌱 Carbon Footprint Calculator</h1>
+        <p>CO<sub>2</sub> emissions of electricity production in 2015</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>Context</h2>
+            <p>
+                The carbon footprint of a human activity measures the greenhouse gases it emits.
+                Electricity is produced from very different sources: coal and oil emit a lot of CO<sub>2</sub>,
+                while hydro, solar and nuclear emit very little. This tool uses the 2015 energy mix of
+                141 countries and 8 world regions, and the median emissions of each source measured by the
+                IPCC (2014), to estimate the CO<sub>2</sub> emitted by the electricity of a country and the number
+                of trees needed to absorb it.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>What the data shows</h2>
+            <ul>
+                <li><strong>Coal is the main driver of emissions:</strong> the most emitting countries
+                    (Botswana 817 g, Kosovo 797 g, Mongolia 791 g) almost only use coal.
+                    19 countries produce more than half of their electricity with coal.</li>
+                <li><strong>Hydro and nuclear give the cleanest electricity:</strong> Switzerland (23 g),
+                    Albania, Paraguay and Nepal (24 g). France stays at 46 g thanks to 78% nuclear.</li>
+                <li><strong>The world average is 478 gCO<sub>2</sub>/kWh.</strong> South Asia (627 g) is the
+                    most emitting region, Latin America (273 g) the cleanest thanks to hydro.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>Calculator</h2>
+            <form method="get" action="/">
+                <label for="place">Country or region</label>
+                <select name="place" id="place">
+                    <optgroup label="World regions">
+                        {% for region in regions %}
+                        <option value="{{ region }}" {% if region == place %}selected{% endif %}>{{ region }}</option>
+                        {% endfor %}
+                    </optgroup>
+                    <optgroup label="Countries">
+                        {% for country in countries %}
+                        <option value="{{ country }}" {% if country == place %}selected{% endif %}>{{ country }}</option>
+                        {% endfor %}
+                    </optgroup>
+                </select>
+
+                <label for="power_kw">Electric power consumed continuously (kW)</label>
+                <input type="number" name="power_kw" id="power_kw" value="{{ power_kw }}" min="0" step="0.1">
+
+                <button type="submit">Calculate</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>{{ place }}</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Share of production (%)</th>
+                        <th>Median emission (gCO<sub>2</sub>/kWh)</th>
+                        <th>Contribution (gCO<sub>2</sub>/kWh)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        <td>{{ row.share }}</td>
+                        <td>{{ row.median }}</td>
+                        <td>{{ row.share }}% × {{ row.median }} = {{ row.contribution }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="results">
+                <div class="result">
+                    <span class="value">{{ total }}</span>
+                    <span class="label">gCO<sub>2</sub>/kWh in total</span>
+                </div>
+                <div class="result">
+                    <span class="value">{{ annual_kg }}</span>
+                    <span class="label">kg of CO<sub>2</sub> per year for {{ power_kw }} kW</span>
+                </div>
+                <div class="result">
+                    <span class="value">🌳 {{ trees }}</span>
+                    <span class="label">trees to plant to absorb it</span>
+                </div>
+            </div>
+            <p class="formula">
+                Annual emissions = {{ total / 1000 }} kgCO<sub>2</sub>/kWh × 24 × 365 h × {{ power_kw }} kW
+                = {{ annual_kg }} kg &nbsp;·&nbsp; Trees = {{ annual_kg }} ÷ 25 kg per tree, rounded up
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>Dataset preview (table <code>country</code>, first 10 rows)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Country</th><th>Coal</th><th>Gas</th><th>Oil</th>
+                        <th>Hydro</th><th>Renewable</th><th>Nuclear</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in preview %}
+                    <tr>
+                        <td>{{ row.name }}</td><td>{{ row.coal }}</td><td>{{ row.gas }}</td><td>{{ row.oil }}</td>
+                        <td>{{ row.hydro }}</td><td>{{ row.renewable }}</td><td>{{ row.nuclear }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>Hello DBMS+ · La Plateforme · Data: energy mix 2015, emissions IPCC 2014</footer>
+</body>
+</html>
