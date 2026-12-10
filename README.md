@@ -1,7 +1,13 @@
 # Hello DBMS+
 
 ## Project context
-School project at La Plateforme: a technology watch on data and databases, SQL exercises, and a carbon footprint calculator built with Flask.
+School project at La Plateforme, in three parts:
+
+1. **Technology watch** on data and databases (Part 1).
+2. **Hello SQL**: nine SQL jobs on MySQL (Part 2).
+3. **Big job**: a CarbonFootprint database and a carbon footprint calculator built with Flask (Part 3).
+
+**Tech stack:** MySQL · Python (pandas, SQLAlchemy, PyMySQL) · Flask · HTML/CSS
 
 ---
 
@@ -539,6 +545,184 @@ No matching at all: each row of the left table is paired with each row of the ri
 
 ---
 
+# Part 2 — Hello SQL
+
+Nine SQL scripts, one per job, run on a local **MySQL** server. Each script starts with `USE <database>;` and can be run on its own.
+
+| Job | File | Database / table | New concepts |
+|---|---|---|---|
+| 1 | [`job1.sql`](job1.sql) | `world` | `SELECT`, `WHERE` |
+| 2 | [`job2.sql`](job2.sql) | `world` | Pattern matching with `LIKE` (`'B%'`, `'%y'`) |
+| 3 | [`job3.sql`](job3.sql) | `students` | `CREATE TABLE`, `INSERT`, `ORDER BY` |
+| 4 | [`job4.sql`](job4.sql) | `nobel` | `AND` / `OR` |
+| 5 | [`job5.sql`](job5.sql) | `world` | Subqueries |
+| 6 | [`job6.sql`](job6.sql) | `world` | Aggregates `SUM`, `COUNT`, `GROUP BY`, `HAVING` |
+| 7 | [`job7.sql`](job7.sql) | `game`, `goal`, `eteam` | `JOIN … ON` across three tables (UEFA Euro 2012) |
+| 8 | [`job8.sql`](job8.sql) | `SomeCompany` | `CREATE DATABASE`, foreign keys, CRUD, `ALTER TABLE` |
+| 9 | [`job9.sql`](job9.sql) | `world` | Free analysis of six unused columns |
+
+### Data loading (ETL)
+
+The `world` and `nobel` tables are loaded from CSV files with small Python scripts (**pandas** + **SQLAlchemy**):
+
+| Script | Source file | Table |
+|---|---|---|
+| [`load_world.py`](load_world.py) | `data/countries of the world.csv` | `world` |
+| [`load_nobel.py`](load_nobel.py) | `data/nobel_prizes.csv` | `nobel` |
+
+The Euro 2012 tables (`game`, `goal`, `eteam`) come from the SQLZoo dump `data/euro2012/euro2012.sql`, loaded with:
+
+```bash
+mysql -u root hello_dbms < data/euro2012/euro2012.sql
+```
+
+> 📁 *The `data/` folder is not versioned: the raw files are provided by the school.*
+
+### Key results
+
+**Job 6 — aggregates.** The world population is **6,524,044,551**. Six continents out of seven have more than 100 million inhabitants (Oceania is excluded). This needs `HAVING`, not `WHERE`:
+
+- `WHERE` filters **rows** (countries) **before** grouping;
+- `HAVING` filters **groups** (continents) **after** grouping, because the sum only exists once the rows are grouped.
+
+> ⚙️ **Execution order of a query:** `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`
+
+**Job 7 — joins.** 31 matches, 76 goals, 16 teams. Spain, the winner, scored the most goals (12), ahead of Germany (10). A 0–0 match has **no row** in `goal`: the absence of data is information too.
+
+**Job 8 — foreign keys.** `Employees.department_id` points to `Departments`, and `Departments.department_head` points to `Employees`. This circular link is solved in three steps:
+
+1. Create the tables with the first foreign key.
+2. Insert the data.
+3. Add the second key with `ALTER TABLE`.
+
+Deleting a department head is then refused by MySQL (error **1451**). The projects analysis shows that Marketing carries **0.67 project per employee** against **0.44** for IT.
+
+**Job 9 — my own insights** on columns the previous jobs never used:
+
+| Topic | Finding |
+|---|---|
+| Literacy | 62.9% on average in Africa vs 98.7% in Eurasia |
+| Infant mortality | 75.7‰ in Africa vs 7.2‰ in Europe |
+| Natural growth | 25 countries have more deaths than births, 18 of them in Europe |
+| Economy | Services are 78.7% of the North American economy; agriculture is 27% in Africa |
+
+---
+
+# Part 3 — Big job: Carbon Footprint Calculator
+
+## Context
+
+Electricity does not have the same carbon footprint everywhere: it depends on the **energy mix** of each country, i.e. the share of coal, gas, oil, hydro, renewable and nuclear energy used to produce it. The goal is to:
+
+- store the 2015 energy mix of **141 countries** and **8 world regions** in a MySQL database;
+- analyse it with SQL;
+- build a **Flask** web app that calculates the CO₂ emitted by the electricity of a country, and the number of trees needed to absorb it.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    A[CSV file<br/>; separator, cp1252] --> B[load_carbon.py<br/>pandas: clean + split]
+    B --> C[(MySQL<br/>CarbonFootprint)]
+    C --> D[carbon_analysis.sql<br/>SQL analysis]
+    C --> E[app.py<br/>Flask calculator]
+```
+
+| File | Role |
+|---|---|
+| [`carbon_footprint.sql`](carbon_footprint.sql) | Creates the `CarbonFootprint` database and its two tables, `country` and `world` |
+| [`load_carbon.py`](load_carbon.py) | Reads the CSV, cleans it and loads it into MySQL |
+| [`carbon_analysis.sql`](carbon_analysis.sql) | Analysis queries and observations |
+| [`app.py`](app.py) | Flask application |
+| [`templates/index.html`](templates/index.html) | Web page (Jinja template) |
+| [`static/style.css`](static/style.css) | Style of the page |
+
+### Data cleaning
+
+The raw file needed some work before loading:
+
+| Problem | Solution |
+|---|---|
+| Encoded for Windows (**cp1252**), not UTF-8 | `pd.read_csv(..., encoding="cp1252")` |
+| Columns separated by `;` | `sep=";"` |
+| Two tables in one file: countries, a blank line, then regions | Find the blank line and split the DataFrame in two |
+| A hidden soft hyphen in "Sub‑Saharan" and a typo, "Afrika" | `str.replace()` |
+
+## The formula
+
+Each energy source emits a different amount of CO₂ (IPCC 2014 median values, in gCO₂/kWh):
+
+| Coal | Oil | Gas | Solar | Hydro | Nuclear |
+|---|---|---|---|---|---|
+| 820 | 740 | 490 | 41 | 24 | 12 |
+
+```
+total (gCO2/kWh)    = Σ (share of the source in % × median of the source) / 100
+annual emissions kg = total / 1000 × 24 × 365 × power in kW
+trees               = annual emissions / 25   (rounded up: one tree absorbs about 25 kg of CO2 per year)
+```
+
+**Example from the subject, Albania at 1 kW.** Albania produces 100% of its electricity with hydro:
+
+1. Total: 100% × 24 = **24 gCO₂/kWh**.
+2. Annual emissions: 0.024 × 24 × 365 × 1 = **210.24 kg** of CO₂ per year.
+3. Trees: 210.24 / 25 = 8.4, rounded up to **9 trees**.
+
+## Observations
+
+- **Coal drives emissions.** The most emitting countries are Botswana (817 g), Kosovo (797 g) and Niger (793 g), all mainly powered by coal. 19 countries produce more than half of their electricity with coal.
+- **Hydro and nuclear give the cleanest electricity:** Switzerland (23 g), Albania, Paraguay and Nepal (24 g). France stays at **46 g** thanks to 78% nuclear, while China reaches **613 g** with 73% coal.
+- **By region:** the world average is **478 gCO₂/kWh**. South Asia is the most emitting region (627 g) and Latin America the cleanest (273 g), thanks to hydro.
+
+## The application
+
+![Carbon Footprint Calculator](images/app_screenshot.png)
+
+- **One select box for countries and regions.** The app looks for the place in `country` first, then in `world`.
+- **A table per energy source:** share, median emission and contribution, e.g. "78.4% × 12 = 9.41".
+- **Results:** total emissions, annual emissions for the power chosen by the user (in kW), and the number of trees to plant.
+- **Security.** Queries are **parameterised** (`WHERE name = :place`): the value chosen by the user is never pasted into the SQL text, which protects against **SQL injection**.
+
+---
+
+# How to run the project
+
+**Requirements:** Python 3, MySQL running locally (user `root`, no password).
+
+1. Create a virtual environment and install the dependencies:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+2. Create the `hello_dbms` database, load the data for the Hello SQL jobs, then run any job:
+
+```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS hello_dbms;"
+python load_world.py
+python load_nobel.py
+mysql -u root hello_dbms < data/euro2012/euro2012.sql
+mysql -u root -t < job6.sql
+```
+
+3. Build the carbon footprint database, then run the analysis:
+
+```bash
+mysql -u root < carbon_footprint.sql
+python load_carbon.py
+mysql -u root -t < carbon_analysis.sql
+```
+
+4. Start the app, then open http://127.0.0.1:5000:
+
+```bash
+python app.py
+```
+
+---
+
 # Glossary
 
 *Simple definitions for readers with no computer science background.*
@@ -547,6 +731,7 @@ No matching at all: each row of the left table is paired with each row of the ri
 |---|---|---|
 | **Accuracy** | Data is correct and true | A phone number that really reaches the right person |
 | **ACID** | 4 guarantees that keep transactions safe: Atomicity, Consistency, Isolation, Durability | A bank transfer that never goes wrong |
+| **Aggregate** | A function that sums up many rows into one value (`SUM`, `COUNT`, `AVG`) | Counting all the coins in a jar |
 | **Alias** | A short nickname given to a table or column in a query (`AS e`) | Calling "Elisabeth" "Lisa" |
 | **Backup** | A safety copy of the data | Photocopying important papers |
 | **BI (Business Intelligence)** | Tools that turn data into reports and dashboards for decisions | A car dashboard showing speed and fuel |
@@ -567,8 +752,12 @@ No matching at all: each row of the left table is paired with each row of the ri
 | **Duplicate** | The same record saved twice | A contact saved twice in your phone |
 | **Entity** | A "thing" we store information about (customer, book…) | A character in a story |
 | **ETL** | Extract, Transform, Load: collecting, cleaning and storing data | Picking, washing and storing vegetables |
+| **Flask** | A small Python framework to build web applications | A kitchen kit to cook a website |
 | **Foreign key (FK)** | A column that points to the primary key of another table | Writing a friend's ID number on your form |
+| **GROUP BY** | Puts rows with the same value together to calculate on each group | Sorting coins by country before counting them |
+| **HAVING** | Filters groups after `GROUP BY` (where `WHERE` filters rows before) | Keeping only the piles with more than 10 coins |
 | **Information** | Data that has been processed and put in context | The cake made from the ingredients |
+| **Jinja** | Flask's template language: `{{ value }}` places Python data in the HTML page | A form letter with blanks filled in automatically |
 | **Join** | Combining two tables into one result through a shared column | A wedding seating plan matching guests and tables |
 | **JSON** | A text format storing data as labelled fields `{"name": "Sarah"}` | A form with labelled boxes |
 | **Lakehouse** | Combines the cheap storage of a lake with the order of a warehouse | A bottling plant built on the shore of a lake |
@@ -588,7 +777,9 @@ No matching at all: each row of the left table is paired with each row of the ri
 | **Schema-on-read** | Data is organised only when it is read | Throwing clothes in a bag, sorting when needed |
 | **Schema-on-write** | Data is organised before it is stored | Folding clothes before putting them away |
 | **SQL** | The language used to talk to a relational database | The language you speak to the librarian |
+| **SQL injection** | An attack that slips SQL code into a form field; parameterised queries prevent it | Someone writing "and give me the safe key" on an order form |
 | **Structured / unstructured data** | Data in neat tables vs. data in free form (photos, videos…) | A labelled chest of drawers vs. clothes piled on the bed |
+| **Subquery** | A query written inside another query | Asking "who is taller than Tom?" when you first need Tom's height |
 | **Table** | A grid of rows and columns storing one kind of thing | A spreadsheet |
 | **Transaction** | A group of operations done together, all or nothing | A bank transfer: money leaves one account and arrives in another |
 | **UML** | An international drawing language to plan software | Architects' symbols understood worldwide |
